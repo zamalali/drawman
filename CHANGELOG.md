@@ -3,6 +3,16 @@
 All notable changes to Drawman. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.9] - 2026-11-30
+
+### Fixed
+
+- Behind `drawman serve` (stateless HTTP, as MCP gateways and portals run it) results left out the exact final layout,
+  because a stateless server never sees which client it answers and took every caller for a host without a view. A
+  fresh copy of the view (a side panel, closing it again, a reload) then laid out and routed the whole diagram itself.
+  Results from a stateless server now carry the layout: for a 90-component diagram a fresh view shows it in about
+  0.3 s instead of about 1.5 s with the page blocked, and more for larger diagrams on slower machines.
+
 ## [0.2.8] - 2026-11-27
 
 ### Fixed
