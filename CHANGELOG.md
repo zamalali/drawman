@@ -3,6 +3,15 @@
 All notable changes to Drawman. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.10] - 2026-11-30
+
+### Fixed
+
+- The view always drew its own fullscreen button, even where the host frame has its own expand control and lets the
+  view ask only for inline (hostContext.availableDisplayModes). Such hosts showed two buttons, and where the host font
+  had no arrow glyph the view's button was an empty box. The view now follows the host's display modes (hosts that
+  list none keep the button), and the icon is drawn instead of being a font glyph.
+
 ## [0.2.9] - 2026-11-30
 
 ### Fixed
