@@ -20,7 +20,6 @@ ui.fullscreen.onclick = async () => {
   try {
     const res = await app.requestDisplayMode({ mode })
     document.documentElement.dataset.display = res.mode
-    ui.fullscreen.textContent = res.mode === "fullscreen" ? "⤡" : "⤢"
     setTimeout(() => { state.userMoved = false; fitTo(state.current) }, 120)
   } catch { /* host refused */ }
 }

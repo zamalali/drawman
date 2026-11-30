@@ -52,7 +52,10 @@ button:disabled { opacity: .45; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 button.primary:hover:not(:disabled) { background: #d97700; }
 button.on { border-color: var(--blue); color: var(--blue); }
-button.icon { width: 30px; padding: 5px 0; }
+button.icon { width: 30px; padding: 5px 0; display: inline-flex; align-items: center; justify-content: center; }
+/* Drawn, not a font glyph: some host fonts have no arrow glyphs and showed an empty button. */
+#fullscreen .fs-exit, :root[data-display="fullscreen"] #fullscreen .fs-enter { display: none; }
+:root[data-display="fullscreen"] #fullscreen .fs-exit { display: inline; }
 
 #stage { position: relative; flex: 1; min-height: 0; background: #fbfbfc; }
 #canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }

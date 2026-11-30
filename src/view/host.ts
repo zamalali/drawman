@@ -10,10 +10,10 @@ export function applyContext(ctx: McpUiHostContext | undefined) {
   if (ctx.theme) applyDocumentTheme(ctx.theme)
   if (ctx.styles?.variables) applyHostStyleVariables(ctx.styles.variables)
   if (ctx.styles?.css?.fonts) applyHostFonts(ctx.styles.css.fonts)
-  if (ctx.displayMode) {
-    document.documentElement.dataset.display = ctx.displayMode
-    ui.fullscreen.textContent = ctx.displayMode === "fullscreen" ? "⤡" : "⤢"
-  }
+  if (ctx.displayMode) document.documentElement.dataset.display = ctx.displayMode
+  // Offered only where the host lets the view ask for it; a host that lists only inline (its own frame has the
+  // expand control) would otherwise show two. Hosts that list no modes keep the button.
+  if (ctx.availableDisplayModes) ui.fullscreen.hidden = !ctx.availableDisplayModes.includes("fullscreen")
   if (ctx.safeAreaInsets) {
     for (const side of ["top", "right", "bottom", "left"] as const) {
       const v = Number(ctx.safeAreaInsets[side])

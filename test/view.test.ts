@@ -122,3 +122,12 @@ test("controls stay clear of what the host draws over the frame (safe-area inset
   assert.match(css, /\.bar \{[^}]*calc\(10px \+ var\(--safe-right, 0px\)\)/)
   assert.match(css, /\.suggest \{[^}]*right: calc\(12px \+ var\(--safe-right, 0px\)\)/)
 })
+
+// A host whose own frame has the expand control lists only "inline"; a second, view-drawn button is then a duplicate.
+test("the fullscreen button shows only where the host lets the view ask for fullscreen, and never as an empty box", () => {
+  const host = readFileSync(new URL("../src/view/host.ts", import.meta.url), "utf8")
+  const html = readFileSync(new URL("../src/view/view.html", import.meta.url), "utf8")
+  assert.match(host, /if \(ctx\.availableDisplayModes\) ui\.fullscreen\.hidden = !ctx\.availableDisplayModes\.includes\("fullscreen"\)/)
+  assert.match(html, /<button id="fullscreen"[^>]*><svg /, "an icon that needs no font glyph")
+  assert.doesNotMatch(html + host, /[⤢⤡]/)
+})
