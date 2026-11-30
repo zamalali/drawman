@@ -237,6 +237,12 @@ test("Streamable HTTP transport serves the same tools", async () => {
     await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}/mcp`)))
     const r = (await client.callTool({ name: "create_architecture_diagram", arguments: sample })) as CallToolResult
     assert.ok(!r.isError, text(r))
+    // Stateless: the client's capabilities are unknown, so the result carries the drawn layout for the view.
+    const sc = r.structuredContent as { xml?: string; final?: unknown; sheet: string }
+    assert.ok(sc.xml && sc.final, "create: xml and the drawn layout")
+    const edited = (await client.callTool({ name: "edit_diagram", arguments: { diagram: sc.sheet, add_nodes: [{ id: "bq", kind: "bigquery", title: "BigQuery" }], add_connections: [{ from: "run", to: "bq" }] } })) as CallToolResult
+    assert.ok(!edited.isError, text(edited))
+    assert.ok((edited.structuredContent as { final?: unknown }).final, "edit: the drawn layout")
     await client.close()
   } finally { server.close() }
 })

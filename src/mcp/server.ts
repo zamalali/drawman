@@ -74,7 +74,10 @@ export function createServer(opts: ServerOptions = {}) {
   }
   // Terminal agents cannot display the live view even when they announce MCP Apps support: they get the .drawio file.
   const terminal = () => /^(copilot-cli|claude-code|codex|gemini-cli|opencode|cline)/i.test(server.server.getClientVersion()?.name ?? "")
-  const liveView = () => hasUi() && !terminal()
+  // A stateless HTTP server never sees the client's initialize, so it cannot tell whether a view is shown. It serves
+  // MCP Apps hosts and gateways, and its results carry the drawing anyway: give them what the view needs too, or every
+  // fresh copy of the view (a side panel, closing it again) lays out and routes the whole diagram itself.
+  const liveView = () => (opts.stateless || hasUi()) && !terminal()
   const workspaceArg = z.string().optional().describe("Absolute path of the user's project (your current working directory). Coding agents should always pass it.")
 
   // Every drawing is remembered under an id, so follow-ups go through edit_diagram with only what changes.
