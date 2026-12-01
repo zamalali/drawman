@@ -8,6 +8,7 @@ into src/engine/icons.json and records the exact source, license and SHA-256 of 
 src/engine/icons.sources.json. Built packages (npm, .vsix) embed those icons.
 
 - Google Cloud icons: https://cloud.google.com/icons (Google's terms for the icon pack apply).
+- AWS Architecture Icons: https://aws.amazon.com/architecture/icons/ (AWS's terms for the icon package apply).
 - Microsoft Azure and SAP BTP icons: the icon libraries shipped with draw.io, https://github.com/jgraph/drawio
   (Apache-2.0; the vendors' own terms for their product icons apply).
 - GitHub, GitHub Actions, Docker and JFrog logos: Simple Icons, https://simpleicons.org (CC0-1.0 for the SVG data).
@@ -22,4 +23,4 @@ Third-party software
   diagrams. Used unmodified as an npm dependency.
 
 draw.io and diagrams.net are trademarks of JGraph Ltd. This project is not affiliated with or endorsed by JGraph,
-Google, Microsoft, SAP, GitHub, Docker or JFrog.
+Google, Amazon, Microsoft, SAP, GitHub, Docker or JFrog.
