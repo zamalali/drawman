@@ -2,6 +2,7 @@ import { ICONS } from "./drawio.js"
 import { classRelation, classShape, erCardinality, flowShape, flowTone, parseDirection, stateShape, type Family, type FlowShape, type FlowSpec } from "./flow.js"
 import { sequenceSpec, type SequenceSpec } from "./sequence.js"
 import { GLYPH_HINTS, KIND, brandKind, normaliseKind } from "./kinds.js"
+import { idSlug } from "./text.js"
 
 export interface InputNode { id?: unknown; kind?: unknown; title?: unknown; detail?: unknown; status?: unknown; group?: unknown; icon?: unknown; type?: unknown; tone?: unknown; lane?: unknown; [k: string]: unknown }
 export interface InputInterface {
@@ -56,7 +57,7 @@ const text = (v: unknown): string => {
   return String(v)
 }
 
-export const slug = (v: unknown): string => text(v).toLowerCase().replace(/[^a-z0-9_.-]+/g, "_").replace(/^_+|_+$/g, "")
+export const slug = (v: unknown): string => idSlug(text(v))
 
 export type DiagramKind = "architecture" | "general" | Family | "sequence"
 export const INPUT_KEYS: Record<DiagramKind, [nodes: string, edges: string]> = {

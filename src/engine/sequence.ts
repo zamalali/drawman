@@ -1,6 +1,6 @@
 import type { Facts, Node } from "./facts.js"
 import type { Box, Pt, Scene } from "./scene.js"
-import { textWidth, wrapText } from "./text.js"
+import { idSlug, textWidth, wrapText } from "./text.js"
 
 export type SeqEvent =
   | { kind: "msg"; index: number }
@@ -15,7 +15,7 @@ export const MESSAGE_TYPES = ["sync", "async", "return", "create"] as const
 export const FRAGMENT_TYPES = ["alt", "opt", "loop", "par", "critical", "break"] as const
 
 const str = (v: unknown) => (v == null ? "" : typeof v === "string" ? v.trim() : String(v))
-const ids = (v: unknown) => (Array.isArray(v) ? v : [v]).map((x) => str(x).toLowerCase().replace(/[^a-z0-9_.-]+/g, "_").replace(/^_+|_+$/g, "")).filter(Boolean)
+const ids = (v: unknown) => (Array.isArray(v) ? v : [v]).map((x) => idSlug(str(x))).filter(Boolean)
 
 export function sequenceSpec(raw: Record<string, unknown>, streaming = false): SequenceSpec {
   const items = Array.isArray(raw.messages) ? raw.messages as unknown[] : []

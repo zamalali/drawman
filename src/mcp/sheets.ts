@@ -37,6 +37,13 @@ const GROUPS_OF: Record<string, [groups: string, member: string]> = {
   create_architecture_diagram: ["containers", "group"], create_diagram: ["groups", "group"], create_flowchart: ["lanes", "lane"],
 }
 
+// A removal as written by the model: an id, or a connection "from>to" ("->" and "→" too, spaces around the arrow
+// allowed). Split at the first arrow instead of /\s*(->|→|>)\s*/, which backtracks quadratically over long runs of spaces.
+function removal(r: string): string {
+  const arrow = /->|→|>/.exec(r)
+  return arrow ? `${r.slice(0, arrow.index).trim()}>${r.slice(arrow.index + arrow[0].length).trim()}` : r.trim()
+}
+
 // Applies a change to a diagram's arguments. Kept nodes and connections stay first and in order, so `kept` counts the
 // part the user has already seen; everything added comes after it.
 export function applyChange(base: Item, change: Change, tool = "") {
@@ -55,7 +62,7 @@ export function applyChange(base: Item, change: Change, tool = "") {
   // Ids that are not in the diagram (a guess at a connection between containers, a misspelt id) are skipped and named in
   // the result, so the rest of the change still applies instead of the whole edit failing.
   const skipped: string[] = []
-  const remove = new Set((change.remove ?? []).map((r) => r.replace(/\s*(->|→|>)\s*/, ">").trim()))
+  const remove = new Set((change.remove ?? []).map(removal))
   for (const r of [...remove]) {
     if (r.includes(">") ? !list(edgeKey).some((e) => edgeKeyOf(e) === r) : !nodeIds().has(r) && !groupIds().has(r)) {
       remove.delete(r)

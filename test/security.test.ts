@@ -4,12 +4,13 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { homedir, tmpdir } from "node:os"
 import { request } from "node:http"
 import path from "node:path"
-import { addKindHints, normaliseKind } from "../src/engine/index.js"
+import { addKindHints, idSlug, normaliseFacts, normaliseKind, sequenceSpec } from "../src/engine/index.js"
 import { config } from "../src/config.js"
 import { redact, scanRepository } from "../src/repo/scan.js"
 import { gitEnv, localFolder, resolveRepository, toUrl } from "../src/repo/source.js"
 import { isBroad } from "../src/config.js"
 import { httpApp } from "../src/mcp/http.js"
+import { applyChange } from "../src/mcp/sheets.js"
 
 test("credentials are masked before anything leaves the machine", () => {
   const masked = redact([
@@ -142,4 +143,35 @@ test("local HTTP servers reject foreign Host and Origin headers (DNS rebinding)"
     assert.equal(await call({ Origin: "http://evil.example" }), 403)
     assert.equal(await call({ Host: "evil.example" }), 403)
   } finally { server.close() }
+})
+
+// Ids and removals come from the model. A pattern like /_+$/ or /\s*(->)\s*/ backtracks quadratically over a long run of
+// "_" or spaces (200 000 of them blocked the event loop for about 12 s), so they are parsed by index.
+test("ids and removals with long runs of _ or spaces are parsed in linear time", () => {
+  const run = 200_000
+  const started = performance.now()
+  assert.equal(idSlug(`a${"_".repeat(run)}b`).length, run + 2)
+  assert.equal(idSlug(`${"_".repeat(run)}Api  Gateway!${"_".repeat(run)}`), "api_gateway")
+  const facts = normaliseFacts({ title: "T", nodes: [{ id: `${"_".repeat(run)}x`, kind: "service", title: "X" }], interfaces: [] })
+  assert.equal(facts.nodes[0]?.id, "x")
+  const seq = sequenceSpec({ participants: [{ id: "a", title: "A" }, { id: "b", title: "B" }], messages: [{ note: "n", over: [`a${"_".repeat(run)}`] }] } as never)
+  assert.ok(seq)
+  const base = { title: "T", nodes: [{ id: "a", type: "start", title: "A" }, { id: "b", type: "end", title: "B" }], connections: [{ from: "a", to: "b" }] }
+  const { args } = applyChange(base, { remove: [`a${" ".repeat(run)}`, `x${" ".repeat(run)}y`] }, "create_flowchart")
+  assert.equal((args.nodes as unknown[]).length, 1)
+  assert.ok(performance.now() - started < 2_000, `took ${Math.round(performance.now() - started)} ms`)
+})
+
+test("a removal names an id or a connection, with any arrow and spacing", () => {
+  const base = {
+    title: "T",
+    nodes: [{ id: "a", type: "start", title: "A" }, { id: "b", type: "process", title: "B" }, { id: "c", type: "end", title: "C" }],
+    connections: [{ from: "a", to: "b" }, { from: "b", to: "c" }, { from: "a", to: "c" }],
+  }
+  for (const written of ["a>b", " a -> b ", "a\u2192b", "a  >  b"]) {
+    const { args } = applyChange(base, { remove: [written] }, "create_flowchart")
+    assert.deepEqual((args.connections as { from: string; to: string }[]).map((e) => `${e.from}>${e.to}`), ["b>c", "a>c"], written)
+  }
+  const { args } = applyChange(base, { remove: [" c "] }, "create_flowchart")
+  assert.deepEqual((args.nodes as { id: string }[]).map((n) => n.id), ["a", "b"])
 })

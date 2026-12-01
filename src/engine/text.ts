@@ -2,6 +2,16 @@ const NARROW = "iljI.,:;'!|`"
 const SLIM = "ftr()[]{}/\\- "
 const WIDE = "mwMW@%"
 
+// An id as used throughout: lower case, runs of other characters as one "_", no "_" at either end. Trimmed by index:
+// /_+$/ backtracks quadratically over a long run of "_", and ids come from the model.
+export function idSlug(s: string): string {
+  const id = s.toLowerCase().replace(/[^a-z0-9_.-]+/g, "_")
+  let start = 0, end = id.length
+  while (start < end && id[start] === "_") start++
+  while (end > start && id[end - 1] === "_") end--
+  return id.slice(start, end)
+}
+
 export function textWidth(s: string, size = 12) {
   let em = 0
   for (const ch of s) {
