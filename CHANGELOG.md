@@ -3,6 +3,18 @@
 All notable changes to Drawman. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.11] - 2026-12-01
+
+### Fixed
+
+- Node ids, sequence participants and `edit_diagram` removals were cleaned up with regular expressions that backtrack
+  quadratically over a long run of underscores or spaces. A model sending such an id (200 000 underscores) blocked the
+  server for about 30 seconds. They are now parsed in linear time, with the same results.
+
+### Changed
+
+- NOTICE now lists the AWS Architecture Icons the packages embed.
+
 ## [0.2.10] - 2026-11-30
 
 ### Fixed
