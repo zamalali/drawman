@@ -70,7 +70,7 @@ test("a result the view cannot draw from never leaves it busy", () => {
 test("Download is offered only where the view can save a file; otherwise Open in draw.io is the export", () => {
   const view = readFileSync(new URL("../src/view/view.ts", import.meta.url), "utf8")
   assert.match(view, /const canSave = !!app\.getHostCapabilities\(\)\?\.downloadFile \|\| window\.parent === window/)
-  assert.match(view, /ui\.download\.hidden = !canSave/)
+  assert.match(view, /ui\.download\.parentElement!\.hidden = !canSave/)
   assert.match(view, /ui\.open\.classList\.toggle\("primary", !canSave\)/)
   assert.match(view, /applyContext\(app\.getHostContext\(\)\); exportButtons\(\)/, "decided once connected, when the host's capabilities are known")
   assert.doesNotMatch(view.slice(view.indexOf("ui.download.onclick"), view.indexOf("ui.open.onclick")), /openInDrawio/, "Download never just opens draw.io")
@@ -130,4 +130,20 @@ test("the fullscreen button shows only where the host lets the view ask for full
   assert.match(host, /if \(ctx\.availableDisplayModes\) ui\.fullscreen\.hidden = !ctx\.availableDisplayModes\.includes\("fullscreen"\)/)
   assert.match(html, /<button id="fullscreen"[^>]*><svg /, "an icon that needs no font glyph")
   assert.doesNotMatch(html + host, /[⤢⤡]/)
+})
+
+// Download opens a menu: the diagram as PNG, SVG or .drawio, each saved through the host (ui/download-file) where it
+// saves files, or a download link on a page of its own.
+test("Download offers PNG, SVG and .drawio, exported as drawn and saved through the host", () => {
+  const html = readFileSync(new URL("../src/view/view.html", import.meta.url), "utf8")
+  const view = readFileSync(new URL("../src/view/view.ts", import.meta.url), "utf8")
+  const exporter = readFileSync(new URL("../src/view/export.ts", import.meta.url), "utf8")
+  for (const format of ["png", "svg", "drawio"]) assert.match(html, new RegExp(`<button role="menuitem" data-format="${format}">`))
+  assert.match(view, /if \(app\.getHostCapabilities\(\)\?\.downloadFile\) \{\s+const res = await app\.downloadFile\(/)
+  assert.match(view, /mimeType: "image\/png", blob: await diagramPng\(picture\)/, "PNG goes as base64 data")
+  assert.match(exporter, /filter\(\(g\) => g\.id !== "layer-flow"\)/, "no animation dots")
+  assert.match(exporter, /classList\.remove\("hot"\)/, "no selection highlight")
+  assert.match(exporter, /const GEOMETRY = \["x", "y", "width", "height"/, "CSS sizes become attributes")
+  const host = readFileSync(new URL("../src/host/web/main.ts", import.meta.url), "utf8")
+  assert.match(host, /Uint8Array\.from\(atob\(r\.blob/, "the local host saves binary files as bytes")
 })

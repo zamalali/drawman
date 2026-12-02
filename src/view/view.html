@@ -22,7 +22,14 @@
           <button id="flow" title="Animate the data flow along the connections" disabled>Animation</button>
           <button id="fit" title="Fit to screen">Fit</button>
           <button id="open" title="Open in diagrams.net" disabled>Open in draw.io</button>
-          <button id="download" class="primary" title="Download .drawio" disabled>Download .drawio</button>
+          <div class="menu-wrap">
+            <button id="download" class="primary" title="Download as PNG, SVG or draw.io file" aria-haspopup="menu" aria-expanded="false" aria-controls="download-menu" disabled>Download ▾</button>
+            <div id="download-menu" class="menu" role="menu" hidden>
+              <button role="menuitem" data-format="png">PNG image</button>
+              <button role="menuitem" data-format="svg">SVG image</button>
+              <button role="menuitem" data-format="drawio">draw.io file (.drawio)</button>
+            </div>
+          </div>
           <button id="fullscreen" title="Fullscreen" aria-label="Fullscreen" class="icon"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fs-enter" d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/><path class="fs-exit" d="M13.5 6.5h-4v-4M2.5 9.5h4v4M9.5 6.5 14 2M6.5 9.5 2 14"/></svg></button>
         </div>
       </header>
