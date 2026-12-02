@@ -112,9 +112,9 @@ Ask your agent: *"draw the architecture of this repository"*, *"sequence diagram
 an e-commerce schema"*, *"flowchart for handling a customer refund request"* or *"draw a Transformer"*.
 
 Hosts that render MCP Apps (VS Code with Copilot, Cursor, Claude Desktop) show the live canvas in the chat, with
-drag-to-edit, Download and Open in draw.io. Terminal agents (Claude Code, Copilot CLI, Codex, Gemini CLI) get
-`diagrams/<title>.drawio` in the project plus a `diagrams/<title>.drawio.html` link that opens it in the draw.io web
-editor. The diagram travels in the URL fragment, so it is never uploaded anywhere. More in
+drag-to-edit, Download (PNG, SVG or .drawio) and Open in draw.io. Terminal agents (Claude Code, Copilot CLI, Codex,
+Gemini CLI) get `diagrams/<title>.drawio` in the project plus a `diagrams/<title>.drawio.html` link that opens it in
+the draw.io web editor. The diagram travels in the URL fragment, so it is never uploaded anywhere. More in
 [docs/integrations.md](docs/integrations.md).
 
 ### Updating

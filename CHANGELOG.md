@@ -3,6 +3,19 @@
 All notable changes to Drawman. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.12] - 2026-12-02
+
+### Added
+
+- Download opens a menu: the diagram as PNG, SVG or .drawio. PNG and SVG are exported as drawn on the canvas, without
+  the selection highlight or flow animation; PNG is rendered at twice the size for sharp text. Files are saved through
+  the host where it saves files (MCP Apps `ui/download-file`) or as a download on a page of its own. Where neither is
+  possible the menu is hidden and Open in draw.io is the export.
+
+### Fixed
+
+- The local web host (`drawman web`) saved binary downloads as text, so a downloaded PNG would not open.
+
 ## [0.2.11] - 2026-12-01
 
 ### Fixed
