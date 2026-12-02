@@ -135,7 +135,8 @@ function mountApp(stack: HTMLElement, uri: string, toolName: string): AppHandle 
     for (const item of contents) {
       if (item.type !== "resource") continue
       const r = item.resource as { uri: string; mimeType?: string; text?: string; blob?: string }
-      const data = r.text ?? atob(r.blob ?? "")
+      // blob is base64: decoded to bytes, so binary files (PNG) are saved as they are, not re-encoded as text.
+      const data = r.text ?? Uint8Array.from(atob(r.blob ?? ""), (c) => c.charCodeAt(0))
       const a = document.createElement("a")
       a.href = URL.createObjectURL(new Blob([data], { type: r.mimeType ?? "application/octet-stream" }))
       a.download = r.uri.split("/").pop() || "diagram.drawio"
